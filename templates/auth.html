@@ -1,0 +1,61 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+{% if mode == "register" %}Register{% else %}Login{% endif %} - NIZAARSTORE
+{% endblock %}
+
+{% block content %}
+
+<div class="auth-container">
+
+    {% if mode == "register" %}
+
+        <h2>Create an Account</h2>
+        <p>Join NIZAARSTORE and start shopping today.</p>
+
+        <form method="POST" action="{{ url_for('register') }}">
+
+            <label>Full Name</label>
+            <input type="text" name="name" placeholder="Enter your full name" required>
+
+            <label>Email Address</label>
+            <input type="email" name="email" placeholder="Enter your email" required>
+
+            <label>Password</label>
+            <input type="password" name="password" placeholder="Minimum 8 characters" minlength="8" required>
+
+            <button type="submit">Create Account</button>
+
+        </form>
+
+        <p>Already have an account?
+            <a href="{{ url_for('login') }}">Login here</a>
+        </p>
+
+    {% else %}
+
+        <h2>Welcome Back!</h2>
+        <p>Login to your NIZAARSTORE account.</p>
+
+        <form method="POST" action="{{ url_for('login') }}">
+
+            <label>Email Address</label>
+            <input type="email" name="email" placeholder="Enter your email" required>
+
+            <label>Password</label>
+            <input type="password" name="password" placeholder="Enter your password" required>
+
+            <button type="submit">Login</button>
+
+        </form>
+
+        <p>Don't have an account?
+            <a href="{{ url_for('register') }}">Register here</a>
+        </p>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}Payment - NIZAARSTORE{% endblock %}
+
+{% block content %}
+
+<section class="container">
+
+    <h2>Payment Details</h2>
+
+    <div class="product">
+
+        <h3>Order #{{ order.id }}</h3>
+
+        <h2>
+            Total:
+            Rp {{ "{:,.0f}".format(order.total).replace(",", ".") }}
+        </h2>
+
+        <p>Payment Status: {{ order.status }}</p>
+
+        {% if midtrans_ready %}
+
+            <button id="pay-button">Pay Now</button>
+
+        {% else %}
+
+            <p>Online payment is currently unavailable.</p>
+            <p>Please contact the store administrator for assistance.</p>
+
+        {% endif %}
+
+    </div>
+
+    <a href="{{ url_for('orders') }}">View My Orders</a>
+
+</section>
+
+{% if midtrans_ready %}
+
+<script src="https://app.sandbox.midtrans.com/snap/snap.js"
+    data-client-key="{{ midtrans_client_key }}">
+</script>
+
+<script>
+document.getElementById("pay-button").addEventListener("click", async function () {
+
+    const button = this;
+    button.disabled = true;
+    button.textContent = "Preparing Payment...";
+
+    try {
+        const response = await fetch(
+            "{{ url_for('payment_token', oid=order.id) }}",
+            { method: "POST" }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            alert(data.error || "Unable to prepare payment.");
+            return;
+        }
+
+        window.snap.pay(data.token, {
+            onSuccess: function () {
+                window.location.href = "{{ url_for('orders') }}";
+            },
+            onPending: function () {
+                window.location.href = "{{ url_for('orders') }}";
+            },
+            onError: function () {
+                alert("Payment failed. Please try again.");
+            },
+            onClose: function () {
+                button.disabled = false;
+                button.textContent = "Pay Now";
+            }
+        });
+
+    } catch (error) {
+        alert("An error occurred while processing your payment.");
+    } finally {
+        button.disabled = false;
+        button.textContent = "Pay Now";
+    }
+});
+</script>
+
+{% endif %}
+
+{% endblock %}

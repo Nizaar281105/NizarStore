@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - NIZAARSTORE{% endblock %}
+
+{% block content %}
+
+<section class="container">
+
+    <h2>Administrator Dashboard</h2>
+
+    <div class="products">
+
+        <div class="product">
+            <h3>Total Products</h3>
+            <p>{{ products|length }}</p>
+        </div>
+
+        <div class="product">
+            <h3>Total Orders</h3>
+            <p>{{ orders|length }}</p>
+        </div>
+
+        <div class="product">
+            <h3>Total Customers</h3>
+            <p>{{ users }}</p>
+        </div>
+
+        <div class="product">
+            <h3>Total Revenue</h3>
+            <p>Rp {{ "{:,.0f}".format(revenue).replace(",", ".") }}</p>
+        </div>
+
+    </div>
+
+    <hr>
+
+    <h2>Add New Product</h2>
+
+    <form method="POST" action="{{ url_for('save_product') }}">
+
+        <label>Product Name</label>
+        <input type="text" name="name" placeholder="Product name" required>
+
+        <label>Category</label>
+        <input type="text" name="category" placeholder="Product category" required>
+
+        <label>Price (IDR)</label>
+        <input type="number" name="price" min="0" required>
+
+        <label>Stock</label>
+        <input type="number" name="stock" min="0" required>
+
+        <label>Image URL</label>
+        <input type="url" name="image" placeholder="https://example.com/image.jpg">
+
+        <label>Description</label>
+        <textarea name="description" placeholder="Product description"></textarea>
+
+        <button type="submit">Add Product</button>
+
+    </form>
+
+    <hr>
+
+    <h2>Product Management</h2>
+
+    {% for product in products %}
+
+    <div class="product">
+
+        <h3>{{ product.name }}</h3>
+
+        <p>Category: {{ product.category }}</p>
+        <p>Price: Rp {{ "{:,.0f}".format(product.price).replace(",", ".") }}</p>
+        <p>Stock: {{ product.stock }}</p>
+
+        <form
+            method="POST"
+            action="{{ url_for('delete_product', pid=product.id) }}"
+            onsubmit="return confirm('Are you sure you want to delete this product?')"
+        >
+            <button type="submit">Delete Product</button>
+        </form>
+
+    </div>
+
+    {% endfor %}
+
+    <hr>
+
+    <h2>Order Management</h2>
+
+    {% for order in orders %}
+
+    <div class="product">
+
+        <h3>Order #{{ order.id }}</h3>
+
+        <p>Customer: {{ order.name }}</p>
+        <p>Email: {{ order.email }}</p>
+
+        <p>
+            Total:
+            Rp {{ "{:,.0f}".format(order.total).replace(",", ".") }}
+        </p>
+
+        <p>Current Status: {{ order.status }}</p>
+
+        <form
+            method="POST"
+            action="{{ url_for('update_order', oid=order.id) }}"
+        >
+
+            <label>Update Order Status</label>
+
+            <select name="status">
+
+                <option value="Pending Payment"
+                    {% if order.status == "Pending Payment" %}selected{% endif %}>
+                    Pending Payment
+                </option>
+
+                <option value="Paid"
+                    {% if order.status == "Paid" %}selected{% endif %}>
+                    Paid
+                </option>
+
+                <option value="Processing"
+                    {% if order.status == "Processing" %}selected{% endif %}>
+                    Processing
+                </option>
+
+                <option value="Shipped"
+                    {% if order.status == "Shipped" %}selected{% endif %}>
+                    Shipped
+                </option>
+
+                <option value="Completed"
+                    {% if order.status == "Completed" %}selected{% endif %}>
+                    Completed
+                </option>
+
+                <option value="Failed"
+                    {% if order.status == "Failed" %}selected{% endif %}>
+                    Failed
+                </option>
+
+            </select>
+
+            <button type="submit">Update Status</button>
+
+        </form>
+
+    </div>
+
+    {% endfor %}
+
+</section>
+
+{% endblock %}

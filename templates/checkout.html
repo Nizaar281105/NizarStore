@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Checkout - NIZAARSTORE{% endblock %}
+
+{% block content %}
+
+<section class="container">
+
+    <h2>Checkout</h2>
+
+    <p>Please review your order before continuing.</p>
+
+    {% for product, qty in items %}
+
+    <div class="product">
+
+        <h3>{{ product.name }}</h3>
+
+        <p>Price: Rp {{ "{:,.0f}".format(product.price).replace(",", ".") }}</p>
+
+        <p>Quantity: {{ qty }}</p>
+
+        <p>
+            Subtotal:
+            Rp {{ "{:,.0f}".format(product.price * qty).replace(",", ".") }}
+        </p>
+
+    </div>
+
+    {% endfor %}
+
+    <h3>
+        Total Payment:
+        Rp {{ "{:,.0f}".format(total).replace(",", ".") }}
+    </h3>
+
+    <form method="POST" action="{{ url_for('checkout') }}">
+        <button type="submit">Confirm Order</button>
+    </form>
+
+    <a href="{{ url_for('cart') }}">Back to Shopping Cart</a>
+
+</section>
+
+{% endblock %}
